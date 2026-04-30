@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Print Cal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Serif+Display:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=Josefin+Sans:wght@100;300;400;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Raleway:wght@200;300;400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700&family=Nunito:wght@300;400;600;700&family=Spectral:ital,wght@0,300;0,400;0,600;1,300&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ui-bg: #ffffff;
+  --ui-surface: #f0f0f0;
+  --ui-border: #e2e2e2;
+  --ui-text: #111;
+  --ui-muted: #888;
+  --ui-accent: #18181b;
+  --sidebar-w: 340px;
+  --cal-bg: #ffffff;
+  --cal-text: #18181b;
+  --cal-muted: #71717a;
+  --cal-border: #e4e4e7;
+  --cal-surface: #fafafa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--ui-surface); font-family: 'Inter', sans-serif; color: var(--ui-text); height: 100vh; overflow: hidden; }
+html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+
+/* LAYOUT */
+.app { display: flex; height: 100%; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w); background: var(--ui-bg); border-right: 1px solid var(--ui-border);
+  display: flex; flex-direction: column; flex-shrink: 0; z-index: 10;
+}
+html[dir="rtl"] .sidebar { border-right: none; border-left: 1px solid var(--ui-border); }
+
+.sidebar-head {
+  padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--ui-border);
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+}
+.sidebar-head h1 { font-family: 'DM Serif Display', serif; font-size: 1.35rem; letter-spacing: -0.02em; }
+html[dir="rtl"] .sidebar-head h1 { font-family: 'Cairo', sans-serif; font-weight: 700; }
+.sidebar-head p { font-size: 0.7rem; color: var(--ui-muted); margin-top: 1px; }
+
+.sidebar-body { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.sidebar-foot { padding: 1rem 1.5rem; border-top: 1px solid var(--ui-border); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 3px; }
+
+/* SECTION */
+.section { display: flex; flex-direction: column; gap: 0.5rem; }
+.section-label {
+  font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--ui-muted);
+}
+.divider { height: 1px; background: var(--ui-border); margin: 0.25rem 0; }
+
+/* SEGMENTED */
+.seg { display: flex; background: var(--ui-surface); padding: 3px; border-radius: 7px; gap: 2px; }
+.seg-btn {
+  flex: 1; background: transparent; border: none; padding: 0.4rem 0.3rem;
+  font-size: 0.76rem; font-family: inherit; font-weight: 500; color: var(--ui-muted);
+  border-radius: 5px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.seg-btn.active { background: var(--ui-bg); color: var(--ui-text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.seg-btn:hover:not(.active) { color: var(--ui-text); }
+
+/* ROWS / FIELDS */
+.row { display: flex; gap: 0.75rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
+.field label { font-size: 0.72rem; color: var(--ui-text); font-weight: 500; }
+
+input[type="text"], input[type="number"], input[type="month"], select, textarea {
+  width: 100%; padding: 0.45rem 0.65rem; border: 1px solid var(--ui-border); border-radius: 6px;
+  font-family: inherit; font-size: 0.82rem; background: var(--ui-bg); color: var(--ui-text);
+  outline: none; transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: #888; }
+textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+
+/* RANGE SLIDERS */
+.slider-wrap { display: flex; align-items: center; gap: 0.5rem; }
+input[type="range"] {
+  -webkit-appearance: none; flex: 1; height: 4px; background: var(--ui-border); border-radius: 2px; outline: none; border: none; padding: 0;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; background: var(--ui-accent); border-radius: 50%; cursor: pointer;
+}
+.slider-val { font-size: 0.72rem; color: var(--ui-muted); min-width: 28px; text-align: right; }
+
+/* CHECKBOX */
+.check-row {
+  display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--ui-text);
+  cursor: pointer; user-select: none;
+}
+.check-row input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--ui-accent); cursor: pointer; }
+
+/* COLOR PICKERS */
+.color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.color-item { display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--ui-border); border-radius: 6px; padding: 4px 10px 4px 4px; background: var(--ui-bg); }
+.color-item label { font-size: 0.75rem; font-weight: 500; flex: 1; }
+input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; border-radius: 3px; cursor: pointer; background: none; flex-shrink: 0; }
+
+/* THEME SWATCHES */
+.theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.theme-swatch {
+  border: 2px solid transparent; border-radius: 8px; cursor: pointer;
+  padding: 8px 6px; text-align: center; font-size: 0.65rem; font-weight: 600;
+  transition: all 0.15s; letter-spacing: 0.03em;
+}
+.theme-swatch.active { border-color: var(--ui-accent) !important; }
+.theme-swatch:hover { transform: translateY(-1px); }
+
+/* TEMPLATE CARDS */
+.tpl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tpl-card {
+  border: 2px solid var(--ui-border); border-radius: 8px; cursor: pointer;
+  padding: 8px 6px; text-align: center; font-size: 0.65rem; font-weight: 600;
+  transition: all 0.15s; letter-spacing: 0.03em; background: var(--ui-surface); color: var(--ui-text);
+}
+.tpl-card.active { border-color: var(--ui-accent); background: var(--ui-bg); }
+.tpl-card:hover:not(.active) { border-color: #888; }
+.tpl-icon { font-size: 1.1rem; margin-bottom: 3px; }
+
+/* FONT OPTIONS */
+.font-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.font-opt {
+  border: 2px solid var(--ui-border); border-radius: 6px; cursor: pointer;
+  padding: 7px 8px; font-size: 0.72rem; transition: all 0.15s;
+  background: var(--ui-bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ui-text);
+}
+.font-opt.active { border-color: var(--ui-accent); }
+.font-opt:hover:not(.active) { border-color: #888; }
+
+/* PRINT BUTTON */
+.btn-print {
+  background: var(--ui-accent); color: white; border: none;
+  padding: 0.8rem; border-radius: 7px; font-size: 0.85rem; font-family: inherit;
+  font-weight: 500; cursor: pointer; width: 100%; transition: opacity 0.2s;
+}
+.btn-print:hover { opacity: 0.85; }
+
+/* PREVIEW */
+.preview { flex: 1; overflow-y: auto; padding: 2.5rem; display: flex; justify-content: center; align-items: flex-start; background: var(--ui-surface); }
+#cal-preview { transform-origin: top center; display: flex; flex-direction: column; gap: 2rem; }
+
+/* ══════════════════════════════
+   CALENDAR PAGE STYLES
+══════════════════════════════ */
+.cal-page {
+  background: var(--cal-bg, #fff); color: var(--cal-text, #18181b);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1); position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* ── Template: Classic ── */
+.tpl-classic .cal-header { display: flex; align-items: flex-end; justify-content: space-between; padding: 36px 50px 16px; }
+.tpl-classic .cal-accent-bar { height: 2px; margin: 0 50px; }
+
+/* ── Template: Minimal ── */
+.tpl-minimal .cal-header { padding: 28px 50px 14px; border-bottom: 1px solid var(--cal-border, #e4e4e7); }
+.tpl-minimal .cal-accent-bar { display: none; }
+
+/* ── Template: Bold ── */
+.tpl-bold .cal-header { padding: 0; }
+.tpl-bold .cal-accent-bar { display: none; }
+
+/* ── Template: Editorial ── */
+.tpl-editorial .cal-header { padding: 0; }
+.tpl-editorial .cal-accent-bar { display: none; }
+
+/* ── Template: Boxed ── */
+.tpl-card-style .cal-header { padding: 28px 50px 18px; display: flex; align-items: center; gap: 18px; }
+.tpl-card-style .cal-accent-bar { margin: 0 50px; height: 1px; }
+
+/* ── Template: Split ── */
+.tpl-split .cal-header { display: flex; align-items: stretch; padding: 0; }
+.tpl-split .cal-accent-bar { display: none; }
+
+/* ── Template: Centered ── */
+.tpl-centered .cal-header { padding: 32px 50px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.tpl-centered .cal-accent-bar { height: 1px; width: 60px; margin: 0 auto; }
+
+/* ── Template: Arch ── */
+.tpl-arch .cal-header { padding: 0; position: relative; }
+.tpl-arch .cal-accent-bar { display: none; }
+
+/* ── Template: Timeline ── */
+.tpl-timeline .cal-header { padding: 24px 50px 14px; display: flex; align-items: center; gap: 20px; }
+.tpl-timeline .cal-accent-bar { display: none; }
+
+/* SHARED TITLE */
+.cal-title-main { font-size: 2.8rem; line-height: 1.05; }
+.cal-title-sub { font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; margin-top: 6px; }
+
+/* GRID */
+.cal-grid-wrap { padding: 14px 50px 20px; flex: 1; display: flex; flex-direction: column; }
+.dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin-bottom: 4px; }
+.dow-cell { font-size: 0.56rem; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; padding: 3px 0; }
+.days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; flex: 1; }
+
+.day-cell { background: var(--cal-bg, #fff); padding: 7px 9px; display: flex; flex-direction: column; overflow: hidden; }
+.day-num { font-size: 0.76rem; font-weight: 500; line-height: 1; }
+.day-cell.today .day-num-wrap {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%; color: white;
+  margin-block-start: -2px; margin-inline-start: -2px;
+}
+.day-checkbox-wrap { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+.print-checkbox { width: 9px; height: 9px; border: 1px solid #a1a1aa; border-radius: 2px; flex-shrink: 0; }
+.day-habit-label { font-size: 0.52rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* MINI YEAR */
+.year-grid { display: grid; padding: 20px 50px; flex: 1; }
+.year-grid.landscape { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 18px 30px; }
+.year-grid.portrait { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 22px; }
+.mini-month-title { font-size: 0.88rem; margin-bottom: 5px; }
+.mini-dow-row { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 2px; }
+.mini-dow { font-size: 0.45rem; text-align: center; }
+.mini-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.mini-day { font-size: 0.5rem; text-align: center; padding: 2.5px 0; }
+.mini-day.empty { color: transparent; }
+
+/* HABIT TABLE */
+.habit-table { width: 100%; border-collapse: collapse; font-size: 0.63rem; }
+.habit-table th { padding: 4px 2px; border-bottom: 1px solid var(--cal-border, #e4e4e7); font-weight: 400; text-align: center; }
+.habit-table th.start-align { text-align: start; padding-inline-start: 10px; width: 120px; }
+.habit-table td { border: 1px solid var(--cal-border, #e4e4e7); text-align: center; height: 22px; }
+.habit-table td.name-td { text-align: start; padding-inline: 10px; font-weight: 500; background: var(--cal-surface, #fafafa); }
+.h-box { display: inline-block; width: 10px; height: 10px; border: 1px solid #d4d4d8; border-radius: 2px; }
+
+.cal-footer {
+  padding: 10px 50px 16px; border-top: 1px solid var(--cal-border, #e4e4e7);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.53rem; letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+/* Type field visibility */
+#month-fields, #year-fields, #range-fields, #habit-fields { display: none; }
+
+/* PRINT */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body, html { height: 100%; width: 100%; margin: 0; padding: 0; background: white !important; overflow: hidden; }
+  .sidebar { display: none !important; }
+  .app { display: block; height: auto; }
+  .preview { padding: 0; display: block; overflow: visible; background: transparent !important; }
+  #cal-preview { gap: 0; transform: none !important; display: block; width: 100% !important; }
+  .cal-page { 
+    box-shadow: none !important; margin: 0 !important; border: none !important; 
+    width: 100vw !important; height: 100vh !important; 
+    max-width: 100vw !important; max-height: 100vh !important; 
+    page-break-after: always; page-break-inside: avoid;
+    overflow: hidden !important; border-radius: 0 !important;
+  }
+  .cal-page:last-of-type { page-break-after: auto; } /* Fixes blank extra page */
+}
+
+@media (max-width: 800px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; height: 55vh; border-right: none; border-bottom: 1px solid var(--ui-border); }
+  .preview { padding: 1rem; }
+}
+
+/* Tab system */
+.tab-bar { display: flex; gap: 2px; background: var(--ui-surface); padding: 3px; border-radius: 7px; margin-bottom: 0.5rem; }
+.tab-btn {
+  flex: 1; background: transparent; border: none; padding: 0.4rem 0.4rem; font-size: 0.76rem;
+  font-family: inherit; font-weight: 500; color: var(--ui-muted); border-radius: 5px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.tab-btn.active { background: var(--ui-bg); color: var(--ui-text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.tab-btn:hover:not(.active) { color: var(--ui-text); }
+.tab-pane { display: none; }
+.tab-pane.active { display: flex; flex-direction: column; gap: 1.25rem; }
+
+/* Pill badge */
+.pill { display: inline-block; background: var(--ui-accent); color: white; font-size: 0.5rem; padding: 2px 6px; border-radius: 10px; letter-spacing: 0.05em; vertical-align: middle; margin-inline-start: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════ SIDEBAR ══════ -->
+<aside class="sidebar">
+  <div class="sidebar-head">
+    <div>
+      <h1 data-i18n="app_title">Print Cal</h1>
+      <p data-i18n="app_desc">Printable planners</p>
+    </div>
+    <div class="seg" id="lang-group" style="margin:0; flex-shrink:0;">
+      <button class="seg-btn active" data-val="en">EN</button>
+      <button class="seg-btn" data-val="ar" style="font-family:'Cairo',sans-serif">عربي</button>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div style="padding:1rem 1.5rem 0">
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="content">Content</button>
+      <button class="tab-btn" data-tab="design">Design</button>
+      <button class="tab-btn" data-tab="colors">Colors</button>
+      <button class="tab-btn" data-tab="layout">Layout</button>
+    </div>
+  </div>
+
+  <div class="sidebar-body">
+
+    <!-- ══ CONTENT TAB ══ -->
+    <div class="tab-pane active" id="tab-content">
+
+      <div class="section">
+        <div class="section-label" data-i18n="cal_type">Calendar Type</div>
+        <div class="seg" id="type-group">
+          <button class="seg-btn active" data-val="monthly" data-i18n="type_month">Month</button>
+          <button class="seg-btn" data-val="yearly" data-i18n="type_year">Year</button>
+          <button class="seg-btn" data-val="range" data-i18n="type_range">Range</button>
+          <button class="seg-btn" data-val="habit" data-i18n="type_habit">Habit</button>
+        </div>
+      </div>
+
+      <div id="month-fields" class="section">
+        <div class="row">
+          <div class="field"><label data-i18n="lbl_month">Month</label><input type="month" id="month-input"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="lbl_title">Custom Title (optional)</label>
+          <input type="text" id="month-title" placeholder="e.g. Focus Month">
+        </div>
+        <div class="field">
+          <label>Subtitle / Tagline</label>
+          <input type="text" id="month-subtitle" placeholder="e.g. Q2 Sprint">
+        </div>
+      </div>
+
+      <div id="year-fields" class="section">
+        <div class="field"><label data-i18n="lbl_year">Year</label><input type="number" id="year-input" min="2000" max="2100"></div>
+        <div class="field"><label>Custom Title</label><input type="text" id="year-title" placeholder="Year at a Glance"></div>
+      </div>
+
+      <div id="range-fields" class="section">
+        <div class="row">
+          <div class="field"><label data-i18n="lbl_start">Start</label><input type="month" id="range-start"></div>
+          <div class="field"><label data-i18n="lbl_end">End</label><input type="month" id="range-end"></div>
+        </div>
+      </div>
+
+      <div id="habit-fields" class="section">
+        <div class="field"><label data-i18n="lbl_month">Month</label><input type="month" id="habit-month"></div>
+        <div class="field">
+          <label data-i18n="lbl_habits">Habits (one per line)</label>
+          <textarea id="habit-list">Read 30 mins&#10;Workout&#10;Hydration&#10;Meditate</textarea>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-label" data-i18n="details">Options</div>
+        <label class="check-row"><input type="checkbox" id="chk-today" checked> <span>Highlight Today (Print Ready)</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-shade-empty" checked> <span>Shade Empty Cells</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-lines" checked> <span data-i18n="chk_lines">Writing lines</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-checkboxes"> <span data-i18n="chk_cb">Daily checkboxes</span></label>
+        <div id="daily-habits-container" style="display:none;padding-inline-start:1.4rem">
+          <textarea id="daily-habits-input" placeholder="One habit per line&#10;e.g. Read&#10;Workout" style="min-height:60px;font-size:0.75rem"></textarea>
+        </div>
+        <label class="check-row"><input type="checkbox" id="chk-notes" checked> <span data-i18n="chk_notes">Notes section</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-weeknums"> <span data-i18n="chk_wn">Week numbers</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-moon"> <span>Moon phases</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-gridlines"> <span>Bold grid lines</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-footer" checked> <span>Footer bar</span></label>
+      </div>
+      
+      <div class="section">
+        <div class="field">
+          <label>Custom Footer Text (optional)</label>
+          <input type="text" id="footer-text" placeholder="e.g. My Personal Planner">
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Start Day</div>
+        <select id="week-start">
+          <option value="6" data-i18n="dow_sat">Saturday</option>
+          <option value="0" data-i18n="dow_sun">Sunday</option>
+          <option value="1" data-i18n="dow_mon" selected>Monday</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- ══ DESIGN TAB ══ -->
+    <div class="tab-pane" id="tab-design">
+
+      <div class="section">
+        <div class="section-label">Template</div>
+        <div class="tpl-grid">
+          <div class="tpl-card active" data-tpl="classic"><div class="tpl-icon">📋</div>Classic</div>
+          <div class="tpl-card" data-tpl="minimal"><div class="tpl-icon">◻️</div>Minimal</div>
+          <div class="tpl-card" data-tpl="bold"><div class="tpl-icon">⬛</div>Bold</div>
+          <div class="tpl-card" data-tpl="editorial"><div class="tpl-icon">📰</div>Editorial</div>
+          <div class="tpl-card" data-tpl="card-style"><div class="tpl-icon">🗂</div>Boxed</div>
+          <div class="tpl-card" data-tpl="split"><div class="tpl-icon">▌</div>Split</div>
+          <div class="tpl-card" data-tpl="centered"><div class="tpl-icon">◎</div>Centered</div>
+          <div class="tpl-card" data-tpl="arch"><div class="tpl-icon">🌅</div>Arch</div>
+          <div class="tpl-card" data-tpl="timeline"><div class="tpl-icon">⏱</div>Timeline</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-label">Body Font</div>
+        <div class="font-grid" id="font-grid">
+          <div class="font-opt active" data-font="DM Mono" style="font-family:'DM Mono',monospace">DM Mono</div>
+          <div class="font-opt" data-font="Outfit" style="font-family:'Outfit',sans-serif">Outfit</div>
+          <div class="font-opt" data-font="Space Grotesk" style="font-family:'Space Grotesk',sans-serif">Space Grotesk</div>
+          <div class="font-opt" data-font="Josefin Sans" style="font-family:'Josefin Sans',sans-serif">Josefin Sans</div>
+          <div class="font-opt" data-font="Raleway" style="font-family:'Raleway',sans-serif">Raleway</div>
+          <div class="font-opt" data-font="Nunito" style="font-family:'Nunito',sans-serif">Nunito</div>
+          <div class="font-opt" data-font="IBM Plex Mono" style="font-family:'IBM Plex Mono',monospace">IBM Plex Mono</div>
+          <div class="font-opt" data-font="Lora" style="font-family:'Lora',serif">Lora</div>
+          <div class="font-opt" data-font="Merriweather" style="font-family:'Merriweather',serif">Merriweather</div>
+          <div class="font-opt" data-font="Libre Baskerville" style="font-family:'Libre Baskerville',serif">Libre Baskerville</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Heading Font</div>
+        <div class="font-grid" id="heading-font-grid">
+          <div class="font-opt active" data-hfont="DM Serif Display" style="font-family:'DM Serif Display',serif">DM Serif Display</div>
+          <div class="font-opt" data-hfont="Instrument Serif" style="font-family:'Instrument Serif',serif">Instrument Serif</div>
+          <div class="font-opt" data-hfont="Playfair Display" style="font-family:'Playfair Display',serif;font-style:italic">Playfair Display</div>
+          <div class="font-opt" data-hfont="Cormorant Garamond" style="font-family:'Cormorant Garamond',serif">Cormorant Garamond</div>
+          <div class="font-opt" data-hfont="Crimson Pro" style="font-family:'Crimson Pro',serif">Crimson Pro</div>
+          <div class="font-opt" data-hfont="Spectral" style="font-family:'Spectral',serif">Spectral</div>
+          <div class="font-opt" data-hfont="Josefin Sans" style="font-family:'Josefin Sans',sans-serif">Josefin Sans</div>
+          <div class="font-opt" data-hfont="Raleway" style="font-family:'Raleway',sans-serif">Raleway</div>
+          <div class="font-opt" data-hfont="DM Mono" style="font-family:'DM Mono',monospace">DM Mono</div>
+          <div class="font-opt" data-hfont="Outfit" style="font-family:'Outfit',sans-serif">Outfit</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-label">Heading Style</div>
+        <div class="seg" id="heading-style-group">
+          <button class="seg-btn active" data-val="normal">Normal</button>
+          <button class="seg-btn" data-val="italic">Italic</button>
+          <button class="seg-btn" data-val="light">Light</button>
+          <button class="seg-btn" data-val="heavy">Heavy</button>
+          <button class="seg-btn" data-val="upper">UPPER</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Title Size</div>
+        <div class="slider-wrap">
+          <input type="range" id="title-size" min="1.5" max="6" step="0.1" value="2.8">
+          <span class="slider-val" id="title-size-val">2.8</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Cell Size</div>
+        <div class="seg" id="cell-size-group">
+          <button class="seg-btn" data-val="compact">Compact</button>
+          <button class="seg-btn active" data-val="normal">Normal</button>
+          <button class="seg-btn" data-val="spacious">Spacious</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Border Radius</div>
+        <div class="slider-wrap">
+          <input type="range" id="page-radius" min="0" max="24" step="1" value="0">
+          <span class="slider-val" id="page-radius-val">0</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ COLORS TAB ══ -->
+    <div class="tab-pane" id="tab-colors">
+
+      <div class="section">
+        <div class="section-label">Themes</div>
+        <div class="theme-grid" id="theme-grid">
+          <div class="theme-swatch active" data-theme="default" style="background:#fff;color:#111;border:2px solid #18181b">Default</div>
+          <div class="theme-swatch" data-theme="dark" style="background:#1a1a1a;color:#f0f0f0">Dark</div>
+          <div class="theme-swatch" data-theme="warm" style="background:#fdf6ec;color:#4a3728">Warm</div>
+          <div class="theme-swatch" data-theme="cool" style="background:#eef4ff;color:#1e3a5f">Cool</div>
+          <div class="theme-swatch" data-theme="sage" style="background:#f0f4f0;color:#2d4a2d">Sage</div>
+          <div class="theme-swatch" data-theme="rose" style="background:#fff5f5;color:#6b2737">Rose</div>
+          <div class="theme-swatch" data-theme="slate" style="background:#f4f6f9;color:#2d3748">Slate</div>
+          <div class="theme-swatch" data-theme="kraft" style="background:#f5efe0;color:#3d2b1f">Kraft</div>
+          <div class="theme-swatch" data-theme="midnight" style="background:#0d0d1a;color:#c8d4ff">Midnight</div>
+          <div class="theme-swatch" data-theme="forest" style="background:#1a2214;color:#d4e8c2">Forest</div>
+          <div class="theme-swatch" data-theme="sand" style="background:#f8f3e6;color:#5a4a30">Sand</div>
+          <div class="theme-swatch" data-theme="lavender" style="background:#f5f0ff;color:#3d2d6b">Lavender</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-label">Custom Colors</div>
+        <div class="color-grid">
+          <div class="color-item"><input type="color" id="page-bg-color" value="#ffffff"><label>Page BG</label></div>
+          <div class="color-item"><input type="color" id="header-bg-color" value="#ffffff"><label>Header BG</label></div>
+          <div class="color-item"><input type="color" id="accent-color" value="#18181b"><label>Accent</label></div>
+          <div class="color-item"><input type="color" id="text-color" value="#18181b"><label>Text</label></div>
+          <div class="color-item"><input type="color" id="muted-color" value="#71717a"><label>Muted</label></div>
+          <div class="color-item"><input type="color" id="border-color" value="#e4e4e7"><label>Grid Lines</label></div>
+          <div class="color-item"><input type="color" id="weekend-color" value="#dc2626"><label>Weekend</label></div>
+          <div class="color-item"><input type="color" id="today-color" value="#18181b"><label>Today Dot</label></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-label">Grid Line Width</div>
+        <div class="slider-wrap">
+          <input type="range" id="grid-gap" min="0" max="4" step="1" value="1">
+          <span class="slider-val" id="grid-gap-val">1px</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Header Height</div>
+        <div class="slider-wrap">
+          <input type="range" id="header-height" min="60" max="220" step="5" value="130">
+          <span class="slider-val" id="header-height-val">130</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Accent Bar Thickness</div>
+        <div class="slider-wrap">
+          <input type="range" id="accent-bar-h" min="0" max="12" step="1" value="2">
+          <span class="slider-val" id="accent-bar-h-val">2px</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══ LAYOUT TAB ══ -->
+    <div class="tab-pane" id="tab-layout">
+
+      <div class="section">
+        <div class="section-label" data-i18n="paper_layout">Paper & Orientation</div>
+        <div class="seg" id="format-group">
+          <button class="seg-btn active" data-val="A4">A4</button>
+          <button class="seg-btn" data-val="Letter">US Letter</button>
+          <button class="seg-btn" data-val="A5">A5</button>
+          <button class="seg-btn" data-val="Square">Square</button>
+        </div>
+        <div class="seg" id="orient-group" style="margin-top:4px">
+          <button class="seg-btn active" data-val="landscape" data-i18n="orient_land">Landscape</button>
+          <button class="seg-btn" data-val="portrait" data-i18n="orient_port">Portrait</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-label">Padding</div>
+        <div class="slider-wrap">
+          <input type="range" id="page-padding" min="20" max="80" step="4" value="50">
+          <span class="slider-val" id="page-padding-val">50px</span>
+        </div>
+      </div>
+      
+      <div class="section">
+        <div class="section-label">Notes Line Spacing</div>
+        <div class="slider-wrap">
+          <input type="range" id="notes-spacing" min="10" max="40" step="1" value="18">
+          <span class="slider-val" id="notes-spacing-val">18px</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Day-of-week Label Style</div>
+        <div class="seg" id="dow-style-group">
+          <button class="seg-btn active" data-val="short">Short</button>
+          <button class="seg-btn" data-val="letter">Letter</button>
+          <button class="seg-btn" data-val="full">Full</button>
+          <button class="seg-btn" data-val="num">Num</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Day Number Position</div>
+        <div class="seg" id="daynum-pos-group">
+          <button class="seg-btn active" data-val="top-left">Top Left</button>
+          <button class="seg-btn" data-val="top-right">Top Right</button>
+          <button class="seg-btn" data-val="center">Center</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Header Divider Style</div>
+        <div class="seg" id="divider-style-group">
+          <button class="seg-btn active" data-val="bar">Bar</button>
+          <button class="seg-btn" data-val="dots">Dots</button>
+          <button class="seg-btn" data-val="double">Double</button>
+          <button class="seg-btn" data-val="none">None</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-label">Number of Copies</div>
+        <input type="number" id="num-copies" value="1" min="1" max="12">
+      </div>
+
+    </div>
+
+  </div><!-- /sidebar-body -->
+
+  <div class="sidebar-foot">
+    <button class="btn-print" onclick="window.print()" data-i18n="btn_print">🖨 Print / Export PDF</button>
+  </div>
+</aside>
+
+<!-- ══════ PREVIEW ══════ -->
+<main class="preview" id="preview-area">
+  <div id="cal-preview"></div>
+</main>
+</div>
+
+<script>
+// ══════════════════════════════
+// Security: Escape HTML inputs
+// ══════════════════════════════
+function escapeHTML(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>'"]/g, tag => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[tag]));
+}
+
+// ══════════════════════════════
+// i18n
+// ══════════════════════════════
+const i18n = {
+  en: {
+    app_title:"Print Cal", app_desc:"Printable planners",
+    paper_layout:"Paper & Layout", orient_land:"Landscape", orient_port:"Portrait",
+    cal_type:"Calendar Type", type_month:"Month", type_year:"Year", type_range:"Range", type_habit:"Habit",
+    lbl_month:"Month", lbl_title:"Custom Title", lbl_year:"Year", lbl_start:"Start", lbl_end:"End",
+    lbl_habits:"Habits (one per line)",
+    appearance:"Options", chk_lines:"Writing lines", chk_cb:"Daily checkboxes",
+    chk_notes:"Notes section", chk_wn:"Week numbers",
+    details:"Details", start_day:"Start Day", dow_sat:"Saturday", dow_sun:"Sunday", dow_mon:"Monday",
+    btn_print:"🖨 Print / Export PDF",
+    months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+    months_short:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    dow:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    dow_short:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    dow_letter:['S','M','T','W','T','F','S'],
+    notes:"Notes & Focus", yag:"Year at a Glance", habits_title:"Habits",
+    target:"Target", reflection:"Reflection & Notes", tracker:"Habit Tracker", score:"Score", wk:"Wk", print_cal:"Print Cal"
+  },
+  ar: {
+    app_title:"تقويم للطباعة", app_desc:"مخططات يومية للطباعة",
+    paper_layout:"الورق والتخطيط", orient_land:"أفقي", orient_port:"عمودي",
+    cal_type:"نوع التقويم", type_month:"شهر", type_year:"سنة", type_range:"نطاق", type_habit:"عادات",
+    lbl_month:"الشهر", lbl_title:"عنوان مخصص", lbl_year:"السنة", lbl_start:"البداية", lbl_end:"النهاية",
+    lbl_habits:"العادات (كل عادة في سطر)",
+    appearance:"خيارات", chk_lines:"خطوط الكتابة", chk_cb:"مربعات يومية",
+    chk_notes:"قسم الملاحظات", chk_wn:"أرقام الأسابيع",
+    details:"التفاصيل", start_day:"بداية الأسبوع", dow_sat:"السبت", dow_sun:"الأحد", dow_mon:"الإثنين",
+    btn_print:"🖨 طباعة / PDF",
+    months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+    months_short:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+    dow:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
+    dow_short:['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],
+    dow_letter:['أ','إ','ث','أ','خ','ج','س'],
+    notes:"ملاحظات وتركيز", yag:"نظرة عامة على السنة", habits_title:"العادات",
+    target:"الهدف", reflection:"تأملات وملاحظات", tracker:"متتبع العادات", score:"النتيجة:", wk:"أس", print_cal:"تقويم"
+  }
+};
+
+// ══════════════════════════════
+// Themes
+// ══════════════════════════════
+const themes = {
+  default:   {bg:'#ffffff',text:'#18181b',muted:'#71717a',border:'#e4e4e7',surface:'#fafafa',accent:'#18181b',headerBg:'#ffffff',weekend:'#dc2626',today:'#18181b'},
+  dark:      {bg:'#1a1a1a',text:'#f0f0f0',muted:'#888',border:'#333',surface:'#222',accent:'#e0e0e0',headerBg:'#111',weekend:'#f87171',today:'#a78bfa'},
+  warm:      {bg:'#fdf6ec',text:'#4a3728',muted:'#9a7b65',border:'#e8d5b7',surface:'#f9ede0',accent:'#c2692b',headerBg:'#f9ede0',weekend:'#c25a1e',today:'#c2692b'},
+  cool:      {bg:'#eef4ff',text:'#1e3a5f',muted:'#6b8cbe',border:'#c5d9f0',surface:'#e8f0fc',accent:'#2a5ca8',headerBg:'#e8f0fc',weekend:'#2a5ca8',today:'#1e3a5f'},
+  sage:      {bg:'#f0f4f0',text:'#2d4a2d',muted:'#7a9e7a',border:'#c5d9c5',surface:'#e8f0e8',accent:'#3a7a3a',headerBg:'#e8f0e8',weekend:'#3a7a3a',today:'#2d4a2d'},
+  rose:      {bg:'#fff5f5',text:'#6b2737',muted:'#c28090',border:'#f0c0c8',surface:'#ffe8ec',accent:'#c23050',headerBg:'#ffe8ec',weekend:'#c23050',today:'#6b2737'},
+  slate:     {bg:'#f4f6f9',text:'#2d3748',muted:'#718096',border:'#cbd5e0',surface:'#edf2f7',accent:'#4a5568',headerBg:'#edf2f7',weekend:'#4a5568',today:'#2d3748'},
+  kraft:     {bg:'#f5efe0',text:'#3d2b1f',muted:'#8c7060',border:'#d9c9a8',surface:'#ede5d0',accent:'#7c4a2a',headerBg:'#ede5d0',weekend:'#7c4a2a',today:'#3d2b1f'},
+  midnight:  {bg:'#0d0d1a',text:'#c8d4ff',muted:'#5060a8',border:'#1e2040',surface:'#12122a',accent:'#7c8cff',headerBg:'#0a0a14',weekend:'#a78bfa',today:'#7c8cff'},
+  forest:    {bg:'#1a2214',text:'#d4e8c2',muted:'#607050',border:'#2a3820',surface:'#1f2a18',accent:'#7ab84a',headerBg:'#141c10',weekend:'#a8d464',today:'#7ab84a'},
+  sand:      {bg:'#f8f3e6',text:'#5a4a30',muted:'#9a8660',border:'#e0d4b0',surface:'#f0e8d0',accent:'#c8a040',headerBg:'#f0e8d0',weekend:'#c8603a',today:'#c8a040'},
+  lavender:  {bg:'#f5f0ff',text:'#3d2d6b',muted:'#9080c0',border:'#d8c8f0',surface:'#ede8ff',accent:'#7060c8',headerBg:'#ede8ff',weekend:'#c040a0',today:'#7060c8'},
+};
+
+// ══════════════════════════════
+// Moon phases
+// ══════════════════════════════
+function getMoonPhase(year, month, day) {
+  const d = new Date(year, month, day);
+  const known = new Date(2000, 0, 6);
+  const diff = (d - known) / (1000 * 60 * 60 * 24);
+  const cycle = 29.53058867;
+  const phase = ((diff % cycle) + cycle) % cycle;
+  if (phase < 1.85) return '🌑';
+  if (phase < 7.38) return '🌒';
+  if (phase < 14.77) return '🌕';
+  if (phase < 22.15) return '🌖';
+  if (phase < 28.5) return '🌘';
+  return '🌑';
+}
+
+// ══════════════════════════════
+// State
+// ══════════════════════════════
+let currentLang = 'en';
+let currentTemplate = 'classic';
+let currentFont = 'DM Mono';
+let currentHeadingFont = 'DM Serif Display';
+let currentTheme = 'default';
+
+const now = new Date();
+const cm = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+document.getElementById('month-input').value = cm;
+document.getElementById('habit-month').value = cm;
+document.getElementById('year-input').value = now.getFullYear();
+document.getElementById('range-start').value = cm;
+document.getElementById('range-end').value = cm;
+
+// ══════════════════════════════
+// Helpers
+// ══════════════════════════════
+function getSegVal(id) { return document.querySelector(`#${id} .seg-btn.active`).dataset.val; }
+
+function setupSeg(id, cb) {
+  const g = document.getElementById(id);
+  g.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+    g.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    if(cb) cb(b.dataset.val);
+    generate();
+  }));
+}
+
+function daysInMonth(y, m) { return new Date(y, m+1, 0).getDate(); }
+function getOrderedDow(start) { return Array.from({length:7}, (_,i) => (start+i)%7); }
+
+function getWeekNumber(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dn = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dn);
+  const ys = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  return Math.ceil((((date-ys)/86400000)+1)/7);
+}
+
+function toNum(n) {
+  if(currentLang !== 'ar') return n;
+  const m = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  return String(n).split('').map(c => m[c] || c).join('');
+}
+
+const dynStyle = document.createElement('style');
+document.head.appendChild(dynStyle);
+
+const SIZES = {
+  A4:     { portrait:{w:794,h:1123}, landscape:{w:1123,h:794} },
+  Letter: { portrait:{w:816,h:1056}, landscape:{w:1056,h:816} },
+  A5:     { portrait:{w:559,h:794},  landscape:{w:794,h:559}  },
+  Square: { portrait:{w:800,h:800},  landscape:{w:800,h:800}  }
+};
+
+// ══════════════════════════════
+// Tabs
+// ══════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ══════════════════════════════
+// Language
+// ══════════════════════════════
+setupSeg('lang-group', val => {
+  currentLang = val;
+  document.documentElement.dir = val === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = val;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if(i18n[val][k]) el.textContent = i18n[val][k];
+  });
+  const hl = document.getElementById('habit-list');
+  const en_def = 'Read 30 mins\nWorkout\nHydration\nMeditate';
+  const ar_def = 'قراءة ٣٠ دقيقة\nتمرين رياضي\nشرب الماء\nتأمل';
+  if(hl.value === en_def || hl.value === ar_def) hl.value = val === 'ar' ? ar_def : en_def;
+});
+
+// ══════════════════════════════
+// Type toggle
+// ══════════════════════════════
+setupSeg('type-group', val => {
+  ['month-fields','year-fields','range-fields','habit-fields'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  const map = {monthly:'month-fields', yearly:'year-fields', range:'range-fields', habit:'habit-fields'};
+  if(map[val]) document.getElementById(map[val]).style.display = 'flex';
+});
+document.getElementById('month-fields').style.display = 'flex';
+
+// ══════════════════════════════
+// Segs
+// ══════════════════════════════
+['format-group','orient-group','heading-style-group','cell-size-group',
+ 'dow-style-group','daynum-pos-group','divider-style-group'].forEach(id => setupSeg(id));
+
+// ══════════════════════════════
+// Template
+// ══════════════════════════════
+document.querySelectorAll('.tpl-card').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.tpl-card').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    currentTemplate = c.dataset.tpl;
+    generate();
+  });
+});
+
+// ══════════════════════════════
+// Theme
+// ══════════════════════════════
+function applyTheme(name) {
+  const t = themes[name];
+  document.getElementById('page-bg-color').value = t.bg;
+  document.getElementById('header-bg-color').value = t.headerBg;
+  document.getElementById('accent-color').value = t.accent;
+  document.getElementById('text-color').value = t.text;
+  document.getElementById('muted-color').value = t.muted;
+  document.getElementById('border-color').value = t.border;
+  document.getElementById('weekend-color').value = t.weekend || t.accent;
+  document.getElementById('today-color').value = t.today || t.accent;
+}
+
+document.querySelectorAll('.theme-swatch').forEach(s => {
+  s.addEventListener('click', () => {
+    document.querySelectorAll('.theme-swatch').forEach(x => x.classList.remove('active'));
+    s.classList.add('active');
+    currentTheme = s.dataset.theme;
+    applyTheme(currentTheme);
+    generate();
+  });
+});
+
+// ══════════════════════════════
+// Body Font
+// ══════════════════════════════
+document.querySelectorAll('[data-font]').forEach(f => {
+  f.addEventListener('click', () => {
+    document.querySelectorAll('[data-font]').forEach(x => x.classList.remove('active'));
+    f.classList.add('active');
+    currentFont = f.dataset.font;
+    generate();
+  });
+});
+
+// ══════════════════════════════
+// Heading Font
+// ══════════════════════════════
+document.querySelectorAll('[data-hfont]').forEach(f => {
+  f.addEventListener('click', () => {
+    document.querySelectorAll('[data-hfont]').forEach(x => x.classList.remove('active'));
+    f.classList.add('active');
+    currentHeadingFont = f.dataset.hfont;
+    generate();
+  });
+});
+
+// ══════════════════════════════
+// Sliders
+// ══════════════════════════════
+function setupSlider(id, valId, suffix, cb) {
+  const el = document.getElementById(id);
+  const vEl = document.getElementById(valId);
+  el.addEventListener('input', () => {
+    vEl.textContent = el.value + (suffix || '');
+    if(cb) cb(el.value);
+    generate();
+  });
+}
+setupSlider('title-size', 'title-size-val', 'rem');
+setupSlider('page-radius', 'page-radius-val', 'px');
+setupSlider('grid-gap', 'grid-gap-val', 'px');
+setupSlider('header-height', 'header-height-val', 'px');
+setupSlider('accent-bar-h', 'accent-bar-h-val', 'px');
+setupSlider('page-padding', 'page-padding-val', 'px');
+setupSlider('notes-spacing', 'notes-spacing-val', 'px');
+
+// Checkbox daily habits toggle
+document.getElementById('chk-checkboxes').addEventListener('change', e => {
+  document.getElementById('daily-habits-container').style.display = e.target.checked ? 'block' : 'none';
+  generate();
+});
+
+// All inputs trigger generate
+document.querySelectorAll('input:not([type="color"]):not([type="range"]), select').forEach(el => {
+  el.addEventListener('input', generate);
+  el.addEventListener('change', generate);
+});
+document.querySelectorAll('input[type="color"]').forEach(el => el.addEventListener('input', generate));
+document.querySelectorAll('textarea').forEach(el => el.addEventListener('input', generate));
+
+window.addEventListener('resize', scalePreview);
+
+// ══════════════════════════════
+// Generate
+// ══════════════════════════════
+function generate() {
+  const type = getSegVal('type-group');
+  const format = getSegVal('format-group');
+  const orient = getSegVal('orient-group');
+  const weekStart = parseInt(document.getElementById('week-start').value);
+  
+  const showCB = document.getElementById('chk-checkboxes').checked;
+  const showLines = document.getElementById('chk-lines').checked;
+  const showNotes = document.getElementById('chk-notes').checked;
+  const showWN = document.getElementById('chk-weeknums').checked;
+  const showMoon = document.getElementById('chk-moon').checked;
+  const showFooter = document.getElementById('chk-footer').checked;
+  const highlightToday = document.getElementById('chk-today').checked;
+  const shadeEmpty = document.getElementById('chk-shade-empty').checked;
+  
+  const gridGap = parseInt(document.getElementById('grid-gap').value);
+  const cellSizeVal = getSegVal('cell-size-group');
+  const dowStyle = getSegVal('dow-style-group');
+  const daynumPos = getSegVal('daynum-pos-group');
+  const dividerStyle = getSegVal('divider-style-group');
+  const headingStyle = getSegVal('heading-style-group');
+  const titleSize = parseFloat(document.getElementById('title-size').value);
+  const pageRadius = parseInt(document.getElementById('page-radius').value);
+  const headerHeight = parseInt(document.getElementById('header-height').value);
+  const accentBarH = parseInt(document.getElementById('accent-bar-h').value);
+  const pagePadding = parseInt(document.getElementById('page-padding').value);
+  const notesSpacing = parseInt(document.getElementById('notes-spacing').value);
+
+  const accent = document.getElementById('accent-color').value;
+  const headerBgColor = document.getElementById('header-bg-color').value;
+  const pageBgColor = document.getElementById('page-bg-color').value;
+  const textColor = document.getElementById('text-color').value;
+  const mutedColor = document.getElementById('muted-color').value;
+  const borderColor = document.getElementById('border-color').value;
+  const weekendColor = document.getElementById('weekend-color').value;
+  const todayColor = document.getElementById('today-color').value;
+  const customFooterText = escapeHTML(document.getElementById('footer-text').value.trim());
+
+  const dim = SIZES[format] ? SIZES[format][orient] : SIZES['A4'][orient];
+
+  // Heading style computation
+  let hFontStyle = '', hFontWeight = '400';
+  if(headingStyle === 'italic') hFontStyle = 'italic';
+  else if(headingStyle === 'light') hFontWeight = '300';
+  else if(headingStyle === 'heavy') hFontWeight = '700';
+
+  const cellPad = cellSizeVal==='compact' ? '5px 7px' : cellSizeVal==='spacious' ? '11px 13px' : '7px 9px';
+
+  // For proper sizing without creating 2 pages
+  const printSizeFormat = format==='Letter'?'letter':format==='Square'?'200mm 200mm':format;
+  const printOrientation = orient==='landscape'?'landscape':'portrait';
+
+  dynStyle.innerHTML = `
+    @media print { 
+      @page { size: ${printSizeFormat} ${printOrientation}; margin: 0; } 
+    }
+    .cal-page {
+      background: ${pageBgColor} !important; color: ${textColor} !important;
+      font-family: '${currentFont}', monospace, sans-serif !important;
+      border-radius: ${pageRadius}px;
+      --cal-bg: ${pageBgColor}; --cal-text: ${textColor}; --cal-muted: ${mutedColor};
+      --cal-border: ${borderColor}; --cal-surface: ${pageBgColor}ee;
+    }
+    .cal-page * {
+      --cal-bg: ${pageBgColor}; --cal-text: ${textColor}; --cal-muted: ${mutedColor};
+      --cal-border: ${borderColor}; --cal-surface: ${pageBgColor}dd;
+    }
+    .cal-title-main {
+      font-family: '${currentHeadingFont}', serif !important;
+      color: ${textColor} !important;
+      font-size: ${titleSize}rem !important;
+      font-style: ${hFontStyle || 'normal'} !important;
+      font-weight: ${hFontWeight} !important;
+      ${headingStyle==='upper'?'text-transform:uppercase;letter-spacing:0.05em;':''}
+    }
+    .mini-month-title { font-family: '${currentHeadingFont}', serif !important; color: ${textColor} !important; }
+    .cal-title-sub { color: ${mutedColor} !important; }
+    .cal-accent-bar { background: ${accent} !important; height: ${accentBarH}px !important; }
+    .tpl-bold .cal-accent-stripe { background: ${accent} !important; }
+    .day-cell.weekend .day-num { color: ${weekendColor} !important; }
+    .mini-day.weekend { color: ${weekendColor} !important; }
+    .day-cell.today .day-num-wrap { background: ${todayColor} !important; }
+    .mini-day.today-mini { color: white !important; background: ${todayColor} !important; border-radius: 3px; }
+    .day-cell { padding: ${cellPad} !important; }
+    .days-grid { gap: ${gridGap}px !important; background: ${borderColor} !important; border-color: ${borderColor} !important; }
+    .cal-header { background: ${headerBgColor} !important; }
+    .cal-header-inner, .cal-header-band { background: ${headerBgColor} !important; }
+    .cal-footer { background: ${pageBgColor}; color: ${mutedColor}; border-color: ${borderColor}; }
+    .dow-cell { color: ${mutedColor} !important; }
+    .day-cell.empty { background: ${shadeEmpty ? pageBgColor + 'dd' : 'transparent'} !important; border-color: ${borderColor}; }
+    .habit-table th { color: ${mutedColor} !important; border-color: ${borderColor} !important; }
+    .habit-table td { border-color: ${borderColor} !important; }
+    .habit-table td.name-td { background: ${shadeEmpty ? pageBgColor + 'cc' : 'transparent'} !important; }
+    .day-moon { font-size: 0.55rem; opacity: 0.7; }
+    .day-num-right { text-align: right; }
+    .day-num-center { text-align: center; }
+    .cal-grid-wrap { padding: 14px ${pagePadding}px 20px; }
+    .cal-footer { padding: 10px ${pagePadding}px 16px; }
+    .year-grid { padding: 20px ${pagePadding}px; }
+    .tpl-editorial .cal-header-band { border-bottom-color: ${textColor} !important; }
+    .tpl-card-style .cal-title-box { border-color: ${textColor} !important; }
+    .tpl-split .split-color-block { background: ${accent} !important; }
+    .tpl-arch .arch-bg { background: ${accent} !important; }
+    .tpl-timeline .timeline-dot { background: ${accent} !important; }
+    .tpl-centered .cal-accent-bar { background: ${accent} !important; }
+  `;
+
+  const cfg = {dim, weekStart, showCB, showLines, showNotes, showWN, showMoon, showFooter, highlightToday, shadeEmpty,
+    cellSizeVal, dowStyle, daynumPos, dividerStyle, pagePadding, headerHeight, notesSpacing, customFooterText};
+
+  let html = '';
+  const copies = Math.max(1, Math.min(12, parseInt(document.getElementById('num-copies').value) || 1));
+
+  if(type === 'monthly') {
+    const val = document.getElementById('month-input').value;
+    if(!val) return;
+    const [y,m] = val.split('-').map(Number);
+    const customTitle = escapeHTML(document.getElementById('month-title').value);
+    const customSub = escapeHTML(document.getElementById('month-subtitle').value);
+    for(let i=0;i<copies;i++) html += renderMonth(y, m-1, cfg, customTitle, customSub);
+  } else if(type === 'yearly') {
+    const y = parseInt(document.getElementById('year-input').value);
+    if(!y) return;
+    const yTitle = escapeHTML(document.getElementById('year-title').value);
+    html = renderYear(y, cfg, orient, yTitle);
+  } else if(type === 'range') {
+    const sv = document.getElementById('range-start').value;
+    const ev = document.getElementById('range-end').value;
+    if(!sv || !ev) return;
+    const [sy,sm] = sv.split('-').map(Number);
+    const [ey,em] = ev.split('-').map(Number);
+    let cy=sy, cmth=sm-1;
+    let count=0;
+    while((cy < ey || (cy===ey && cmth <= em-1)) && count < 36) {
+      html += renderMonth(cy, cmth, cfg, '', '');
+      cmth++; if(cmth > 11){cmth=0; cy++;} count++;
+    }
+  } else if(type === 'habit') {
+    const val = document.getElementById('habit-month').value;
+    if(!val) return;
+    const [y,m] = val.split('-').map(Number);
+    const habits = document.getElementById('habit-list').value.trim().split('\n').map(h => escapeHTML(h.trim())).filter(h=>h);
+    html = renderHabit(y, m-1, habits, cfg);
+  }
+
+  document.getElementById('cal-preview').innerHTML = html;
+  scalePreview();
+}
+
+function scalePreview() {
+  const preview = document.getElementById('cal-preview');
+  const area = document.getElementById('preview-area');
+  const format = getSegVal('format-group');
+  const orient = getSegVal('orient-group');
+  const dim = (SIZES[format] || SIZES['A4'])[orient];
+  const availW = area.clientWidth - (window.innerWidth <= 800 ? 32 : 80);
+  const scale = Math.min(1, availW / dim.w);
+  preview.style.transform = `scale(${scale})`;
+  preview.style.width = `${dim.w}px`;
+}
+
+// ══════════════════════════════
+// Divider HTML
+// ══════════════════════════════
+function getDivider(accent, pagePadding) {
+  const style = getSegVal('divider-style-group');
+  const accentBarH = parseInt(document.getElementById('accent-bar-h').value);
+  if(style === 'none') return '';
+  if(style === 'dots') {
+    return `<div style="margin:0 ${pagePadding}px;display:flex;gap:6px;align-items:center;">
+      ${[...Array(5)].map(()=>`<div style="width:${accentBarH+2}px;height:${accentBarH+2}px;border-radius:50%;background:${accent}"></div>`).join('')}
+    </div>`;
+  }
+  if(style === 'double') {
+    return `<div class="cal-accent-bar" style="margin:0 ${pagePadding}px;"></div>
+      <div style="height:${Math.max(1,accentBarH-1)}px;background:${accent};opacity:0.3;margin:3px ${pagePadding}px 0;"></div>`;
+  }
+  return `<div class="cal-accent-bar" style="margin:0 ${pagePadding}px;"></div>`;
+}
+
+// ══════════════════════════════
+// Render Header
+// ══════════════════════════════
+function renderHeader(title, subtitle, yearStr, cfg) {
+  const {pagePadding, headerHeight} = cfg;
+  const accent = document.getElementById('accent-color').value;
+  const headerBg = document.getElementById('header-bg-color').value;
+  const divider = getDivider(accent, pagePadding);
+  const minH = Math.max(60, headerHeight);
+
+  const titleBlock = `<div class="cal-title-main">${title}</div>
+    <div class="cal-title-sub">${subtitle}</div>`;
+
+  switch(currentTemplate) {
+    case 'minimal':
+      return `<div class="cal-header" style="padding:${pagePadding*0.6}px ${pagePadding}px ${pagePadding*0.3}px;border-bottom:1px solid var(--cal-border);">
+        ${titleBlock}
+      </div>`;
+    case 'bold':
+      return `<div class="cal-header"><div class="cal-header-inner" style="display:flex;align-items:stretch;min-height:${minH}px;">
+        <div class="cal-accent-stripe" style="width:10px;flex-shrink:0;"></div>
+        <div style="padding:${pagePadding*0.6}px ${pagePadding}px;display:flex;flex-direction:column;justify-content:center;flex:1;">
+          ${titleBlock}
+        </div>
+        <div style="margin-inline-start:auto;display:flex;align-items:center;padding:0 ${pagePadding}px;font-size:5rem;font-weight:700;opacity:0.05;">${yearStr}</div>
+      </div></div>`;
+    case 'editorial':
+      return `<div class="cal-header"><div class="cal-header-band" style="padding:${pagePadding*0.4}px ${pagePadding}px;border-bottom:3px solid currentColor;display:flex;align-items:baseline;gap:18px;min-height:${minH*0.7}px;">
+        <div class="cal-title-main" style="font-style:italic;">${title}</div>
+        <div class="cal-title-sub">${subtitle}</div>
+        <div style="margin-inline-start:auto;font-size:0.6rem;letter-spacing:0.1em;opacity:0.4;">${yearStr}</div>
+      </div></div>`;
+    case 'card-style':
+      return `<div class="cal-header" style="padding:${pagePadding*0.6}px ${pagePadding}px;display:flex;align-items:center;gap:18px;min-height:${minH}px;">
+        <div style="border:2px solid currentColor;padding:8px 18px;display:inline-flex;flex-direction:column;align-items:center;flex-shrink:0;">
+          <div class="cal-title-main" style="text-align:center;">${title}</div>
+          <div class="cal-title-sub" style="text-align:center;">${subtitle}</div>
+        </div>
+        <div style="font-size:0.7rem;letter-spacing:0.1em;opacity:0.4;">${yearStr}</div>
+      </div>${divider}`;
+    case 'split':
+      return `<div class="cal-header" style="display:flex;align-items:stretch;min-height:${minH}px;">
+        <div class="split-color-block" style="display:flex;flex-direction:column;justify-content:center;padding:${pagePadding*0.5}px ${pagePadding*0.6}px;flex-shrink:0;min-width:${pagePadding*3}px;">
+          <div class="cal-title-main" style="color:white;">${title}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;padding:${pagePadding*0.4}px ${pagePadding*0.6}px;">
+          <div class="cal-title-sub" style="margin:0;">${subtitle}</div>
+          <div style="font-size:0.7rem;opacity:0.4;margin-top:6px;">${yearStr}</div>
+        </div>
+      </div>`;
+    case 'centered':
+      return `<div class="cal-header" style="text-align:center;padding:${pagePadding*0.7}px ${pagePadding}px ${pagePadding*0.3}px;min-height:${minH}px;">
+        <div class="cal-title-main">${title}</div>
+        <div class="cal-title-sub" style="text-align:center;">${subtitle}</div>
+        ${divider}
+      </div>`;
+    case 'arch':
+      return `<div class="cal-header" style="position:relative;min-height:${minH}px;">
+        <div class="arch-bg" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:${minH*1.5}px;height:${minH}px;border-radius:0 0 50% 50%;opacity:0.12;"></div>
+        <div style="position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;padding:${pagePadding*0.6}px ${pagePadding}px ${pagePadding*0.3}px;">
+          ${titleBlock}
+          <div style="font-size:0.7rem;opacity:0.4;">${yearStr}</div>
+        </div>
+        ${divider}
+      </div>`;
+    case 'timeline':
+      return `<div class="cal-header" style="display:flex;align-items:center;gap:16px;padding:${pagePadding*0.5}px ${pagePadding}px;min-height:${minH*0.7}px;">
+        <div class="timeline-dot" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;"></div>
+        <div style="flex:1;">${titleBlock}</div>
+        <div style="font-size:0.7rem;opacity:0.4;text-align:right;">${yearStr}</div>
+      </div>${divider}`;
+    default: // classic
+      return `<div class="cal-header" style="display:flex;align-items:flex-end;justify-content:space-between;padding:${pagePadding*0.7}px ${pagePadding}px ${pagePadding*0.3}px;min-height:${minH}px;">
+        <div>${titleBlock}</div>
+        <div style="font-size:0.72rem;letter-spacing:0.1em;opacity:0.35;">${yearStr}</div>
+      </div>${divider}`;
+  }
+}
+
+// ══════════════════════════════
+// DOW label helper
+// ══════════════════════════════
+function getDowLabel(dowIndex, style) {
+  const dict = i18n[currentLang];
+  if(style === 'full') return dict.dow[dowIndex];
+  if(style === 'letter') return dict.dow_letter[dowIndex];
+  if(style === 'num') return toNum(dowIndex);
+  return dict.dow_short[dowIndex];
+}
+
+// ══════════════════════════════
+// Render Month
+// ══════════════════════════════
+function renderMonth(y, m, cfg, customTitle, customSub) {
+  const dict = i18n[currentLang];
+  const {dim, weekStart, showCB, showLines, showNotes, showWN, showMoon, showFooter,
+    dowStyle, daynumPos, pagePadding, highlightToday, shadeEmpty, notesSpacing, customFooterText} = cfg;
+  const ordered = getOrderedDow(weekStart);
+  const total = daysInMonth(y, m);
+  const title = customTitle || dict.months[m];
+  const subtitle = customSub || `${dict.months[m]} ${toNum(y)}`;
+
+  const rawHabits = document.getElementById('daily-habits-input').value;
+  const dailyHabits = showCB ? rawHabits.split('\n').map(s=>escapeHTML(s.trim())).filter(s=>s) : [];
+
+  // DOW header
+  let dowRow = ordered.map(d => `<div class="dow-cell">${getDowLabel(d, dowStyle)}</div>`).join('');
+  if(showWN) dowRow = `<div class="dow-cell" style="opacity:0.5">${dict.wk}</div>` + dowRow;
+
+  const firstDay = new Date(y,m,1).getDay();
+  const offset = (firstDay - weekStart + 7) % 7;
+  const totalCells = Math.ceil((offset + total)/7)*7;
+  const numWeeks = totalCells/7;
+
+  let cells = '';
+  for(let i=0; i<totalCells; i++) {
+    const day = i - offset + 1;
+    const isValid = day >= 1 && day <= total;
+    const dow = ordered[i%7];
+    const isWE = dow===0 || dow===6;
+    const isTod = highlightToday && isValid && y===now.getFullYear() && m===now.getMonth() && day===now.getDate();
+
+    let inner = '';
+    if(isValid) {
+      const numAlignClass = daynumPos==='top-right' ? 'day-num-right' : daynumPos==='center' ? 'day-num-center' : '';
+      const numEl = `<div class="day-num ${numAlignClass}"><span class="${isTod?'day-num-wrap':''}">${toNum(day)}</span></div>`;
+      inner += numEl;
+
+      if(showMoon) {
+        const phase = getMoonPhase(y, m, day);
+        if(['🌑','🌕'].includes(phase)) inner += `<div class="day-moon">${phase}</div>`;
+      }
+
+      if(showCB) {
+        if(dailyHabits.length > 0) {
+          const boxes = dailyHabits.map(h=>`<div style="display:flex;align-items:center;gap:3px;margin-top:2px;"><span class="print-checkbox"></span><span class="day-habit-label" style="color:var(--cal-muted)">${h}</span></div>`).join('');
+          inner += `<div style="margin-top:3px;">${boxes}</div>`;
+        } else {
+          inner += `<div class="day-checkbox-wrap"><span class="print-checkbox"></span><span class="print-checkbox"></span><span class="print-checkbox"></span></div>`;
+        }
+      }
+
+      if(showLines) {
+        inner += `<div style="flex:1;margin-top:8px;background-image:repeating-linear-gradient(transparent,transparent ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing}px);"></div>`;
+      }
+    }
+
+    let wnCell = '';
+    if(showWN && i%7===0) {
+      const wnum = isValid ? getWeekNumber(new Date(y,m,day)) : '';
+      wnCell = `<div style="display:flex;justify-content:center;padding-top:7px;font-size:0.55rem;opacity:0.45;background:var(--cal-surface);border:1px solid var(--cal-border);">${wnum?toNum(wnum):''}</div>`;
+    }
+
+    cells += wnCell + `<div class="day-cell ${!isValid?'empty':''} ${isWE&&isValid?'weekend':''} ${isTod?'today':''}">${inner}</div>`;
+  }
+
+  const gridCols = showWN ? '28px repeat(7,1fr)' : 'repeat(7,1fr)';
+  const gridStyle = `grid-template-rows:repeat(${numWeeks},1fr);grid-template-columns:${gridCols};`;
+
+  const notesHtml = showNotes ? `
+    <div style="padding:0 ${pagePadding}px 14px;">
+      <div style="font-size:0.54rem;text-transform:uppercase;opacity:0.45;margin-bottom:5px;letter-spacing:0.1em;">${dict.notes}</div>
+      <div style="height:${notesSpacing * 2}px;background-image:repeating-linear-gradient(transparent,transparent ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing}px);"></div>
+    </div>` : '';
+
+  const fText = customFooterText || dict.print_cal;
+  const footerHtml = showFooter ? `
+    <div class="cal-footer">
+      <div>${fText} — ${dict.months[m]} ${toNum(y)}</div>
+      <div style="display:flex;gap:10px;">${dict.months_short.map((n,i)=>`<span style="${i===m?'font-weight:700;opacity:1':'opacity:0.4'}">${n}</span>`).join('')}</div>
+    </div>` : '';
+
+  const header = renderHeader(title, subtitle, toNum(y), cfg);
+
+  return `<div class="cal-page tpl-${currentTemplate}" style="width:${dim.w}px;height:${dim.h}px;">
+    ${header}
+    <div class="cal-grid-wrap">
+      <div class="dow-row" style="grid-template-columns:${gridCols}">${dowRow}</div>
+      <div class="days-grid" style="${gridStyle}">${cells}</div>
+    </div>
+    ${notesHtml}
+    ${footerHtml}
+  </div>`;
+}
+
+// ══════════════════════════════
+// Render Year
+// ══════════════════════════════
+function renderYear(y, cfg, orient, yTitle) {
+  const dict = i18n[currentLang];
+  const {dim, weekStart, showFooter, pagePadding, highlightToday, customFooterText} = cfg;
+  let months = '';
+  for(let m=0; m<12; m++) {
+    const ordered = getOrderedDow(weekStart);
+    const total = daysInMonth(y, m);
+    const offset = (new Date(y,m,1).getDay() - weekStart + 7) % 7;
+    const totalCells = Math.ceil((offset+total)/7)*7;
+    let miniDays = '';
+    for(let i=0; i<totalCells; i++) {
+      const day = i-offset+1;
+      const isValid = day>=1 && day<=total;
+      const dow = ordered[i%7];
+      const isTod = highlightToday && isValid && y===now.getFullYear() && m===now.getMonth() && day===now.getDate();
+      miniDays += `<div class="mini-day ${!isValid?'empty':''} ${(dow===0||dow===6)&&isValid?'weekend':''} ${isTod?'today-mini':''}">${isValid?toNum(day):''}</div>`;
+    }
+    months += `<div>
+      <div class="mini-month-title">${dict.months[m]}</div>
+      <div class="mini-dow-row">${ordered.map(d=>`<div class="mini-dow">${dict.dow_letter[d]||dict.dow_short[d][0]}</div>`).join('')}</div>
+      <div class="mini-days-grid">${miniDays}</div>
+    </div>`;
+  }
+
+  const title = yTitle || dict.yag;
+  const header = renderHeader(toNum(y), title, '', cfg);
+  const fText = customFooterText || dict.print_cal;
+  const footerHtml = showFooter ? `<div class="cal-footer"><div>${fText} — ${toNum(y)}</div></div>` : '';
+
+  return `<div class="cal-page tpl-${currentTemplate}" style="width:${dim.w}px;height:${dim.h}px;">
+    ${header}
+    <div class="year-grid ${orient}">${months}</div>
+    ${footerHtml}
+  </div>`;
+}
+
+// ══════════════════════════════
+// Render Habit
+// ══════════════════════════════
+function renderHabit(y, m, habits, cfg) {
+  const dict = i18n[currentLang];
+  const {dim, showFooter, pagePadding, notesSpacing, customFooterText} = cfg;
+  const total = daysInMonth(y, m);
+  if(!habits.length) habits = ['Habit 1','Habit 2','Habit 3'];
+
+  let thDays = `<th class="start-align">${dict.habits_title}</th>`;
+  let thDow = `<th class="start-align" style="font-size:0.45rem;">${dict.target}</th>`;
+  for(let d=1; d<=total; d++) {
+    const dow = new Date(y,m,d).getDay();
+    const isWE = dow===0 || dow===6;
+    thDays += `<th style="${isWE?'color:var(--cal-accent)':''}">${toNum(d)}</th>`;
+    thDow  += `<th style="${isWE?'color:var(--cal-accent)':''}; font-size:0.42rem;">${dict.dow_letter[dow]||''}</th>`;
+  }
+  let rows = habits.map(h => {
+    let cells = `<td class="name-td">${h}</td>`;
+    for(let d=1; d<=total; d++) cells += `<td><span class="h-box"></span></td>`;
+    return `<tr>${cells}</tr>`;
+  }).join('');
+
+  const header = renderHeader(dict.habits_title, `${dict.months[m]} ${toNum(y)}`, toNum(y), cfg);
+  const fText = customFooterText || dict.print_cal;
+  const footerHtml = showFooter ? `
+    <div class="cal-footer">
+      <div>${fText} — ${dict.tracker}</div>
+      <div>${dict.score} _____ / ${toNum(total * habits.length)}</div>
+    </div>` : '';
+
+  return `<div class="cal-page tpl-${currentTemplate}" style="width:${dim.w}px;height:${dim.h}px;">
+    ${header}
+    <div style="padding:20px ${pagePadding}px;flex:1;overflow:hidden;">
+      <table class="habit-table">
+        <thead><tr>${thDays}</tr><tr>${thDow}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="margin-top:28px;">
+        <div style="font-size:0.54rem;text-transform:uppercase;opacity:0.45;margin-bottom:7px;letter-spacing:0.1em;">${dict.reflection}</div>
+        <div style="height:${notesSpacing * 4}px;background-image:repeating-linear-gradient(transparent,transparent ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing}px);"></div>
+      </div>
+    </div>
+    ${footerHtml}
+  </div>`;
+}
+
+// Boot
+generate();
+</script>
+</body>
+</html>
