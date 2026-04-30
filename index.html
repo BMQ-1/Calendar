@@ -78,7 +78,7 @@ input[type="text"], input[type="number"], input[type="month"], select, textarea 
   outline: none; transition: border-color 0.15s;
 }
 input:focus, select:focus, textarea:focus { border-color: #888; }
-textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
+textarea { resize: vertical; min-height: 60px; line-height: 1.6; }
 
 /* RANGE SLIDERS */
 .slider-wrap { display: flex; align-items: center; gap: 0.5rem; }
@@ -155,39 +155,23 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
   display: flex; flex-direction: column;
 }
 
-/* ── Template: Classic ── */
+/* Templates */
 .tpl-classic .cal-header { display: flex; align-items: flex-end; justify-content: space-between; padding: 36px 50px 16px; }
 .tpl-classic .cal-accent-bar { height: 2px; margin: 0 50px; }
-
-/* ── Template: Minimal ── */
 .tpl-minimal .cal-header { padding: 28px 50px 14px; border-bottom: 1px solid var(--cal-border, #e4e4e7); }
 .tpl-minimal .cal-accent-bar { display: none; }
-
-/* ── Template: Bold ── */
 .tpl-bold .cal-header { padding: 0; }
 .tpl-bold .cal-accent-bar { display: none; }
-
-/* ── Template: Editorial ── */
 .tpl-editorial .cal-header { padding: 0; }
 .tpl-editorial .cal-accent-bar { display: none; }
-
-/* ── Template: Boxed ── */
 .tpl-card-style .cal-header { padding: 28px 50px 18px; display: flex; align-items: center; gap: 18px; }
 .tpl-card-style .cal-accent-bar { margin: 0 50px; height: 1px; }
-
-/* ── Template: Split ── */
 .tpl-split .cal-header { display: flex; align-items: stretch; padding: 0; }
 .tpl-split .cal-accent-bar { display: none; }
-
-/* ── Template: Centered ── */
 .tpl-centered .cal-header { padding: 32px 50px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .tpl-centered .cal-accent-bar { height: 1px; width: 60px; margin: 0 auto; }
-
-/* ── Template: Arch ── */
 .tpl-arch .cal-header { padding: 0; position: relative; }
 .tpl-arch .cal-accent-bar { display: none; }
-
-/* ── Template: Timeline ── */
 .tpl-timeline .cal-header { padding: 24px 50px 14px; display: flex; align-items: center; gap: 20px; }
 .tpl-timeline .cal-accent-bar { display: none; }
 
@@ -199,9 +183,13 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
 .cal-grid-wrap { padding: 14px 50px 20px; flex: 1; display: flex; flex-direction: column; }
 .dow-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin-bottom: 4px; }
 .dow-cell { font-size: 0.56rem; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; padding: 3px 0; }
-.days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; flex: 1; }
 
+/* Custom Grid Borders handled via JS injection */
+.days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; flex: 1; }
 .day-cell { background: var(--cal-bg, #fff); padding: 7px 9px; display: flex; flex-direction: column; overflow: hidden; }
+.day-cell.empty { background: var(--cal-surface, #fafafa); }
+.day-cell.weekend-faded { background: var(--cal-surface, #fafafa); opacity: 0.85; }
+
 .day-num { font-size: 0.76rem; font-weight: 500; line-height: 1; }
 .day-cell.today .day-num-wrap {
   display: inline-flex; align-items: center; justify-content: center;
@@ -209,7 +197,7 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
   margin-block-start: -2px; margin-inline-start: -2px;
 }
 .day-checkbox-wrap { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
-.print-checkbox { width: 9px; height: 9px; border: 1px solid #a1a1aa; border-radius: 2px; flex-shrink: 0; }
+.print-checkbox { width: 9px; height: 9px; border: 1px solid #a1a1aa; flex-shrink: 0; }
 .day-habit-label { font-size: 0.52rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* MINI YEAR */
@@ -229,7 +217,7 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
 .habit-table th.start-align { text-align: start; padding-inline-start: 10px; width: 120px; }
 .habit-table td { border: 1px solid var(--cal-border, #e4e4e7); text-align: center; height: 22px; }
 .habit-table td.name-td { text-align: start; padding-inline: 10px; font-weight: 500; background: var(--cal-surface, #fafafa); }
-.h-box { display: inline-block; width: 10px; height: 10px; border: 1px solid #d4d4d8; border-radius: 2px; }
+.h-box { display: inline-block; width: 10px; height: 10px; border: 1px solid #d4d4d8; }
 
 .cal-footer {
   padding: 10px 50px 16px; border-top: 1px solid var(--cal-border, #e4e4e7);
@@ -243,19 +231,12 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
 /* PRINT */
 @media print {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  body, html { height: 100%; width: 100%; margin: 0; padding: 0; background: white !important; overflow: hidden; }
+  body, html { height: auto; margin: 0; padding: 0; background: white; overflow: visible; }
   .sidebar { display: none !important; }
   .app { display: block; height: auto; }
-  .preview { padding: 0; display: block; overflow: visible; background: transparent !important; }
-  #cal-preview { gap: 0; transform: none !important; display: block; width: 100% !important; }
-  .cal-page { 
-    box-shadow: none !important; margin: 0 !important; border: none !important; 
-    width: 100vw !important; height: 100vh !important; 
-    max-width: 100vw !important; max-height: 100vh !important; 
-    page-break-after: always; page-break-inside: avoid;
-    overflow: hidden !important; border-radius: 0 !important;
-  }
-  .cal-page:last-of-type { page-break-after: auto; } /* Fixes blank extra page */
+  .preview { padding: 0; display: block; overflow: visible; background: white !important; }
+  #cal-preview { gap: 0; transform: none !important; display: block; }
+  .cal-page { box-shadow: none; margin: 0 !important; width: 100vw !important; height: 100vh !important; page-break-after: always; border: none; }
 }
 
 @media (max-width: 800px) {
@@ -274,9 +255,6 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
 .tab-btn:hover:not(.active) { color: var(--ui-text); }
 .tab-pane { display: none; }
 .tab-pane.active { display: flex; flex-direction: column; gap: 1.25rem; }
-
-/* Pill badge */
-.pill { display: inline-block; background: var(--ui-accent); color: white; font-size: 0.5rem; padding: 2px 6px; border-radius: 10px; letter-spacing: 0.05em; vertical-align: middle; margin-inline-start: 4px; }
 </style>
 </head>
 <body>
@@ -357,26 +335,30 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
       <div class="divider"></div>
 
       <div class="section">
+        <div class="field">
+          <label>Custom Notes Header</label>
+          <input type="text" id="custom-notes" placeholder="e.g. Brain Dump">
+        </div>
+        <div class="field">
+          <label>Footer Text</label>
+          <input type="text" id="custom-footer" placeholder="Print Cal">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
         <div class="section-label" data-i18n="details">Options</div>
-        <label class="check-row"><input type="checkbox" id="chk-today" checked> <span>Highlight Today (Print Ready)</span></label>
-        <label class="check-row"><input type="checkbox" id="chk-shade-empty" checked> <span>Shade Empty Cells</span></label>
+        <label class="check-row"><input type="checkbox" id="chk-today" checked> <span data-i18n="chk_today">Highlight Today</span></label>
         <label class="check-row"><input type="checkbox" id="chk-lines" checked> <span data-i18n="chk_lines">Writing lines</span></label>
         <label class="check-row"><input type="checkbox" id="chk-checkboxes"> <span data-i18n="chk_cb">Daily checkboxes</span></label>
         <div id="daily-habits-container" style="display:none;padding-inline-start:1.4rem">
-          <textarea id="daily-habits-input" placeholder="One habit per line&#10;e.g. Read&#10;Workout" style="min-height:60px;font-size:0.75rem"></textarea>
+          <textarea id="daily-habits-input" placeholder="One habit per line&#10;e.g. Read&#10;Workout" style="min-height:50px;font-size:0.75rem"></textarea>
         </div>
         <label class="check-row"><input type="checkbox" id="chk-notes" checked> <span data-i18n="chk_notes">Notes section</span></label>
         <label class="check-row"><input type="checkbox" id="chk-weeknums"> <span data-i18n="chk_wn">Week numbers</span></label>
         <label class="check-row"><input type="checkbox" id="chk-moon"> <span>Moon phases</span></label>
-        <label class="check-row"><input type="checkbox" id="chk-gridlines"> <span>Bold grid lines</span></label>
         <label class="check-row"><input type="checkbox" id="chk-footer" checked> <span>Footer bar</span></label>
-      </div>
-      
-      <div class="section">
-        <div class="field">
-          <label>Custom Footer Text (optional)</label>
-          <input type="text" id="footer-text" placeholder="e.g. My Personal Planner">
-        </div>
       </div>
 
       <div class="section">
@@ -464,15 +446,6 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
       </div>
 
       <div class="section">
-        <div class="section-label">Cell Size</div>
-        <div class="seg" id="cell-size-group">
-          <button class="seg-btn" data-val="compact">Compact</button>
-          <button class="seg-btn active" data-val="normal">Normal</button>
-          <button class="seg-btn" data-val="spacious">Spacious</button>
-        </div>
-      </div>
-
-      <div class="section">
         <div class="section-label">Border Radius</div>
         <div class="slider-wrap">
           <input type="range" id="page-radius" min="0" max="24" step="1" value="0">
@@ -482,7 +455,7 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
 
     </div>
 
-    <!-- ══ COLORS TAB ══ -->
+    <!-- ══ COLORS & STYLES TAB ══ -->
     <div class="tab-pane" id="tab-colors">
 
       <div class="section">
@@ -522,18 +495,19 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
       <div class="divider"></div>
 
       <div class="section">
-        <div class="section-label">Grid Line Width</div>
-        <div class="slider-wrap">
-          <input type="range" id="grid-gap" min="0" max="4" step="1" value="1">
-          <span class="slider-val" id="grid-gap-val">1px</span>
+        <div class="section-label">Grid Line Style</div>
+        <div class="seg" id="grid-style-group">
+          <button class="seg-btn active" data-val="solid">Solid</button>
+          <button class="seg-btn" data-val="dashed">Dashed</button>
+          <button class="seg-btn" data-val="dotted">Dotted</button>
         </div>
       </div>
 
       <div class="section">
-        <div class="section-label">Header Height</div>
+        <div class="section-label">Grid Line Width</div>
         <div class="slider-wrap">
-          <input type="range" id="header-height" min="60" max="220" step="5" value="130">
-          <span class="slider-val" id="header-height-val">130</span>
+          <input type="range" id="grid-gap" min="0" max="4" step="1" value="1">
+          <span class="slider-val" id="grid-gap-val">1px</span>
         </div>
       </div>
 
@@ -567,20 +541,31 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
       <div class="divider"></div>
 
       <div class="section">
-        <div class="section-label">Padding</div>
+        <div class="section-label">Padding & Spacing</div>
         <div class="slider-wrap">
           <input type="range" id="page-padding" min="20" max="80" step="4" value="50">
           <span class="slider-val" id="page-padding-val">50px</span>
         </div>
       </div>
-      
+
       <div class="section">
-        <div class="section-label">Notes Line Spacing</div>
+        <div class="section-label">Header Height</div>
         <div class="slider-wrap">
-          <input type="range" id="notes-spacing" min="10" max="40" step="1" value="18">
-          <span class="slider-val" id="notes-spacing-val">18px</span>
+          <input type="range" id="header-height" min="60" max="220" step="5" value="130">
+          <span class="slider-val" id="header-height-val">130</span>
         </div>
       </div>
+
+      <div class="section">
+        <div class="section-label">Cell Size</div>
+        <div class="seg" id="cell-size-group">
+          <button class="seg-btn" data-val="compact">Compact</button>
+          <button class="seg-btn active" data-val="normal">Normal</button>
+          <button class="seg-btn" data-val="spacious">Spacious</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
 
       <div class="section">
         <div class="section-label">Day-of-week Label Style</div>
@@ -598,6 +583,22 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
           <button class="seg-btn active" data-val="top-left">Top Left</button>
           <button class="seg-btn" data-val="top-right">Top Right</button>
           <button class="seg-btn" data-val="center">Center</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Weekend Style</div>
+        <div class="seg" id="weekend-style-group">
+          <button class="seg-btn active" data-val="normal">Normal</button>
+          <button class="seg-btn" data-val="faded">Faded</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-label">Habit Box Style</div>
+        <div class="seg" id="habit-box-group">
+          <button class="seg-btn active" data-val="square">Square</button>
+          <button class="seg-btn" data-val="circle">Circle</button>
         </div>
       </div>
 
@@ -635,17 +636,17 @@ input[type="color"] { border: none; width: 22px; height: 22px; padding: 0; borde
 
 <script>
 // ══════════════════════════════
-// Security: Escape HTML inputs
+// Secure HTML Escaping Function
 // ══════════════════════════════
 function escapeHTML(str) {
   if (!str) return '';
-  return String(str).replace(/[&<>'"]/g, tag => ({
+  return str.replace(/[&<>'"]/g, tag => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
     "'": '&#39;',
     '"': '&quot;'
-  }[tag]));
+  }[tag] || tag));
 }
 
 // ══════════════════════════════
@@ -658,7 +659,7 @@ const i18n = {
     cal_type:"Calendar Type", type_month:"Month", type_year:"Year", type_range:"Range", type_habit:"Habit",
     lbl_month:"Month", lbl_title:"Custom Title", lbl_year:"Year", lbl_start:"Start", lbl_end:"End",
     lbl_habits:"Habits (one per line)",
-    appearance:"Options", chk_lines:"Writing lines", chk_cb:"Daily checkboxes",
+    appearance:"Options", chk_lines:"Writing lines", chk_cb:"Daily checkboxes", chk_today:"Highlight Today",
     chk_notes:"Notes section", chk_wn:"Week numbers",
     details:"Details", start_day:"Start Day", dow_sat:"Saturday", dow_sun:"Sunday", dow_mon:"Monday",
     btn_print:"🖨 Print / Export PDF",
@@ -676,7 +677,7 @@ const i18n = {
     cal_type:"نوع التقويم", type_month:"شهر", type_year:"سنة", type_range:"نطاق", type_habit:"عادات",
     lbl_month:"الشهر", lbl_title:"عنوان مخصص", lbl_year:"السنة", lbl_start:"البداية", lbl_end:"النهاية",
     lbl_habits:"العادات (كل عادة في سطر)",
-    appearance:"خيارات", chk_lines:"خطوط الكتابة", chk_cb:"مربعات يومية",
+    appearance:"خيارات", chk_lines:"خطوط الكتابة", chk_cb:"مربعات يومية", chk_today:"إبراز اليوم الحالي",
     chk_notes:"قسم الملاحظات", chk_wn:"أرقام الأسابيع",
     details:"التفاصيل", start_day:"بداية الأسبوع", dow_sat:"السبت", dow_sun:"الأحد", dow_mon:"الإثنين",
     btn_print:"🖨 طباعة / PDF",
@@ -829,7 +830,8 @@ document.getElementById('month-fields').style.display = 'flex';
 // Segs
 // ══════════════════════════════
 ['format-group','orient-group','heading-style-group','cell-size-group',
- 'dow-style-group','daynum-pos-group','divider-style-group'].forEach(id => setupSeg(id));
+ 'dow-style-group','daynum-pos-group','divider-style-group',
+ 'grid-style-group','weekend-style-group','habit-box-group'].forEach(id => setupSeg(id));
 
 // ══════════════════════════════
 // Template
@@ -869,7 +871,7 @@ document.querySelectorAll('.theme-swatch').forEach(s => {
 });
 
 // ══════════════════════════════
-// Body Font
+// Fonts
 // ══════════════════════════════
 document.querySelectorAll('[data-font]').forEach(f => {
   f.addEventListener('click', () => {
@@ -880,9 +882,6 @@ document.querySelectorAll('[data-font]').forEach(f => {
   });
 });
 
-// ══════════════════════════════
-// Heading Font
-// ══════════════════════════════
 document.querySelectorAll('[data-hfont]').forEach(f => {
   f.addEventListener('click', () => {
     document.querySelectorAll('[data-hfont]').forEach(x => x.classList.remove('active'));
@@ -910,7 +909,6 @@ setupSlider('grid-gap', 'grid-gap-val', 'px');
 setupSlider('header-height', 'header-height-val', 'px');
 setupSlider('accent-bar-h', 'accent-bar-h-val', 'px');
 setupSlider('page-padding', 'page-padding-val', 'px');
-setupSlider('notes-spacing', 'notes-spacing-val', 'px');
 
 // Checkbox daily habits toggle
 document.getElementById('chk-checkboxes').addEventListener('change', e => {
@@ -919,10 +917,11 @@ document.getElementById('chk-checkboxes').addEventListener('change', e => {
 });
 
 // All inputs trigger generate
-document.querySelectorAll('input:not([type="color"]):not([type="range"]), select').forEach(el => {
+document.querySelectorAll('input:not([type="checkbox"]):not([type="color"]):not([type="range"]), select').forEach(el => {
   el.addEventListener('input', generate);
   el.addEventListener('change', generate);
 });
+document.querySelectorAll('input[type="checkbox"]').forEach(el => el.addEventListener('change', generate));
 document.querySelectorAll('input[type="color"]').forEach(el => el.addEventListener('input', generate));
 document.querySelectorAll('textarea').forEach(el => el.addEventListener('input', generate));
 
@@ -932,33 +931,39 @@ window.addEventListener('resize', scalePreview);
 // Generate
 // ══════════════════════════════
 function generate() {
+  const dict = i18n[currentLang];
   const type = getSegVal('type-group');
   const format = getSegVal('format-group');
   const orient = getSegVal('orient-group');
   const weekStart = parseInt(document.getElementById('week-start').value);
   
+  // Toggles
   const showCB = document.getElementById('chk-checkboxes').checked;
   const showLines = document.getElementById('chk-lines').checked;
   const showNotes = document.getElementById('chk-notes').checked;
   const showWN = document.getElementById('chk-weeknums').checked;
   const showMoon = document.getElementById('chk-moon').checked;
   const showFooter = document.getElementById('chk-footer').checked;
-  const highlightToday = document.getElementById('chk-today').checked;
-  const shadeEmpty = document.getElementById('chk-shade-empty').checked;
-  
+  const showToday = document.getElementById('chk-today').checked;
+
+  // Segments & Sliders
   const gridGap = parseInt(document.getElementById('grid-gap').value);
   const cellSizeVal = getSegVal('cell-size-group');
   const dowStyle = getSegVal('dow-style-group');
   const daynumPos = getSegVal('daynum-pos-group');
   const dividerStyle = getSegVal('divider-style-group');
   const headingStyle = getSegVal('heading-style-group');
+  const gridStyle = getSegVal('grid-style-group');
+  const weekendStyle = getSegVal('weekend-style-group');
+  const habitBoxStyle = getSegVal('habit-box-group');
+  
   const titleSize = parseFloat(document.getElementById('title-size').value);
   const pageRadius = parseInt(document.getElementById('page-radius').value);
   const headerHeight = parseInt(document.getElementById('header-height').value);
   const accentBarH = parseInt(document.getElementById('accent-bar-h').value);
   const pagePadding = parseInt(document.getElementById('page-padding').value);
-  const notesSpacing = parseInt(document.getElementById('notes-spacing').value);
 
+  // Colors
   const accent = document.getElementById('accent-color').value;
   const headerBgColor = document.getElementById('header-bg-color').value;
   const pageBgColor = document.getElementById('page-bg-color').value;
@@ -967,7 +972,10 @@ function generate() {
   const borderColor = document.getElementById('border-color').value;
   const weekendColor = document.getElementById('weekend-color').value;
   const todayColor = document.getElementById('today-color').value;
-  const customFooterText = escapeHTML(document.getElementById('footer-text').value.trim());
+
+  // Strings (Sanitized)
+  const footerText = escapeHTML(document.getElementById('custom-footer').value) || dict.print_cal;
+  const notesHeader = escapeHTML(document.getElementById('custom-notes').value) || dict.notes;
 
   const dim = SIZES[format] ? SIZES[format][orient] : SIZES['A4'][orient];
 
@@ -978,15 +986,12 @@ function generate() {
   else if(headingStyle === 'heavy') hFontWeight = '700';
 
   const cellPad = cellSizeVal==='compact' ? '5px 7px' : cellSizeVal==='spacious' ? '11px 13px' : '7px 9px';
+  const hBoxRadius = habitBoxStyle === 'circle' ? '50%' : '2px';
+  const gridLineProp = gridStyle === 'solid' ? 'solid' : gridStyle;
 
-  // For proper sizing without creating 2 pages
-  const printSizeFormat = format==='Letter'?'letter':format==='Square'?'200mm 200mm':format;
-  const printOrientation = orient==='landscape'?'landscape':'portrait';
-
+  // Dynamic CSS
   dynStyle.innerHTML = `
-    @media print { 
-      @page { size: ${printSizeFormat} ${printOrientation}; margin: 0; } 
-    }
+    @media print { @page { size: ${format==='Letter'?'letter':format==='Square'?'200mm 200mm':format} ${orient==='landscape'?'landscape':'portrait'}; margin: 0; } }
     .cal-page {
       background: ${pageBgColor} !important; color: ${textColor} !important;
       font-family: '${currentFont}', monospace, sans-serif !important;
@@ -999,10 +1004,8 @@ function generate() {
       --cal-border: ${borderColor}; --cal-surface: ${pageBgColor}dd;
     }
     .cal-title-main {
-      font-family: '${currentHeadingFont}', serif !important;
-      color: ${textColor} !important;
-      font-size: ${titleSize}rem !important;
-      font-style: ${hFontStyle || 'normal'} !important;
+      font-family: '${currentHeadingFont}', serif !important; color: ${textColor} !important;
+      font-size: ${titleSize}rem !important; font-style: ${hFontStyle || 'normal'} !important;
       font-weight: ${hFontWeight} !important;
       ${headingStyle==='upper'?'text-transform:uppercase;letter-spacing:0.05em;':''}
     }
@@ -1015,15 +1018,32 @@ function generate() {
     .day-cell.today .day-num-wrap { background: ${todayColor} !important; }
     .mini-day.today-mini { color: white !important; background: ${todayColor} !important; border-radius: 3px; }
     .day-cell { padding: ${cellPad} !important; }
-    .days-grid { gap: ${gridGap}px !important; background: ${borderColor} !important; border-color: ${borderColor} !important; }
+    
+    /* Grid Line Logic */
+    .days-grid { 
+      gap: ${gridStyle === 'solid' ? gridGap + 'px' : '0'} !important; 
+      background: ${gridStyle === 'solid' ? borderColor : 'transparent'} !important; 
+      border: ${gridGap}px ${gridLineProp} ${borderColor} !important; 
+    }
+    ${gridStyle !== 'solid' ? `
+      .days-grid .day-cell, .days-grid .wn-cell { 
+        border-bottom: ${gridGap}px ${gridLineProp} ${borderColor} !important; 
+        border-right: ${gridGap}px ${gridLineProp} ${borderColor} !important; 
+      }
+    ` : ''}
+
     .cal-header { background: ${headerBgColor} !important; }
     .cal-header-inner, .cal-header-band { background: ${headerBgColor} !important; }
     .cal-footer { background: ${pageBgColor}; color: ${mutedColor}; border-color: ${borderColor}; }
     .dow-cell { color: ${mutedColor} !important; }
-    .day-cell.empty { background: ${shadeEmpty ? pageBgColor + 'dd' : 'transparent'} !important; border-color: ${borderColor}; }
-    .habit-table th { color: ${mutedColor} !important; border-color: ${borderColor} !important; }
-    .habit-table td { border-color: ${borderColor} !important; }
-    .habit-table td.name-td { background: ${shadeEmpty ? pageBgColor + 'cc' : 'transparent'} !important; }
+    .day-cell.empty { background: ${pageBgColor}dd !important; }
+    
+    .habit-table th { color: ${mutedColor} !important; border-color: ${borderColor} !important; border-width: ${gridGap}px !important; border-style: ${gridLineProp} !important; }
+    .habit-table td { border-color: ${borderColor} !important; border-width: ${gridGap}px !important; border-style: ${gridLineProp} !important; }
+    .habit-table td.name-td { background: ${pageBgColor}cc !important; }
+    .h-box { border-radius: ${hBoxRadius} !important; }
+    .print-checkbox { border-radius: ${hBoxRadius} !important; }
+
     .day-moon { font-size: 0.55rem; opacity: 0.7; }
     .day-num-right { text-align: right; }
     .day-num-center { text-align: center; }
@@ -1038,8 +1058,8 @@ function generate() {
     .tpl-centered .cal-accent-bar { background: ${accent} !important; }
   `;
 
-  const cfg = {dim, weekStart, showCB, showLines, showNotes, showWN, showMoon, showFooter, highlightToday, shadeEmpty,
-    cellSizeVal, dowStyle, daynumPos, dividerStyle, pagePadding, headerHeight, notesSpacing, customFooterText};
+  const cfg = {dim, weekStart, showCB, showLines, showNotes, showWN, showMoon, showFooter, showToday,
+    cellSizeVal, dowStyle, daynumPos, dividerStyle, pagePadding, headerHeight, weekendStyle, footerText, notesHeader};
 
   let html = '';
   const copies = Math.max(1, Math.min(12, parseInt(document.getElementById('num-copies').value) || 1));
@@ -1072,7 +1092,8 @@ function generate() {
     const val = document.getElementById('habit-month').value;
     if(!val) return;
     const [y,m] = val.split('-').map(Number);
-    const habits = document.getElementById('habit-list').value.trim().split('\n').map(h => escapeHTML(h.trim())).filter(h=>h);
+    const rawHabits = escapeHTML(document.getElementById('habit-list').value);
+    const habits = rawHabits.trim().split('\n').filter(h=>h.trim());
     html = renderHabit(y, m-1, habits, cfg);
   }
 
@@ -1117,7 +1138,6 @@ function getDivider(accent, pagePadding) {
 function renderHeader(title, subtitle, yearStr, cfg) {
   const {pagePadding, headerHeight} = cfg;
   const accent = document.getElementById('accent-color').value;
-  const headerBg = document.getElementById('header-bg-color').value;
   const divider = getDivider(accent, pagePadding);
   const minH = Math.max(60, headerHeight);
 
@@ -1206,15 +1226,16 @@ function getDowLabel(dowIndex, style) {
 // ══════════════════════════════
 function renderMonth(y, m, cfg, customTitle, customSub) {
   const dict = i18n[currentLang];
-  const {dim, weekStart, showCB, showLines, showNotes, showWN, showMoon, showFooter,
-    dowStyle, daynumPos, pagePadding, highlightToday, shadeEmpty, notesSpacing, customFooterText} = cfg;
+  const {dim, weekStart, showCB, showLines, showNotes, showWN, showMoon, showFooter, showToday,
+    dowStyle, daynumPos, pagePadding, weekendStyle, footerText, notesHeader} = cfg;
+  
   const ordered = getOrderedDow(weekStart);
   const total = daysInMonth(y, m);
   const title = customTitle || dict.months[m];
   const subtitle = customSub || `${dict.months[m]} ${toNum(y)}`;
 
-  const rawHabits = document.getElementById('daily-habits-input').value;
-  const dailyHabits = showCB ? rawHabits.split('\n').map(s=>escapeHTML(s.trim())).filter(s=>s) : [];
+  const rawHabits = escapeHTML(document.getElementById('daily-habits-input').value);
+  const dailyHabits = showCB ? rawHabits.split('\n').map(s=>s.trim()).filter(s=>s) : [];
 
   // DOW header
   let dowRow = ordered.map(d => `<div class="dow-cell">${getDowLabel(d, dowStyle)}</div>`).join('');
@@ -1231,7 +1252,11 @@ function renderMonth(y, m, cfg, customTitle, customSub) {
     const isValid = day >= 1 && day <= total;
     const dow = ordered[i%7];
     const isWE = dow===0 || dow===6;
-    const isTod = highlightToday && isValid && y===now.getFullYear() && m===now.getMonth() && day===now.getDate();
+    let isTod = false;
+
+    if (showToday) {
+      isTod = isValid && y===now.getFullYear() && m===now.getMonth() && day===now.getDate();
+    }
 
     let inner = '';
     if(isValid) {
@@ -1254,17 +1279,18 @@ function renderMonth(y, m, cfg, customTitle, customSub) {
       }
 
       if(showLines) {
-        inner += `<div style="flex:1;margin-top:8px;background-image:repeating-linear-gradient(transparent,transparent ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing}px);"></div>`;
+        inner += `<div style="flex:1;margin-top:8px;background-image:repeating-linear-gradient(transparent,transparent 18px,var(--cal-border) 18px,var(--cal-border) 19px);"></div>`;
       }
     }
 
     let wnCell = '';
     if(showWN && i%7===0) {
       const wnum = isValid ? getWeekNumber(new Date(y,m,day)) : '';
-      wnCell = `<div style="display:flex;justify-content:center;padding-top:7px;font-size:0.55rem;opacity:0.45;background:var(--cal-surface);border:1px solid var(--cal-border);">${wnum?toNum(wnum):''}</div>`;
+      wnCell = `<div class="wn-cell" style="display:flex;justify-content:center;padding-top:7px;font-size:0.55rem;opacity:0.45;background:var(--cal-surface);">${wnum?toNum(wnum):''}</div>`;
     }
 
-    cells += wnCell + `<div class="day-cell ${!isValid?'empty':''} ${isWE&&isValid?'weekend':''} ${isTod?'today':''}">${inner}</div>`;
+    const wEndClass = isWE && isValid ? (weekendStyle === 'faded' ? 'weekend weekend-faded' : 'weekend') : '';
+    cells += wnCell + `<div class="day-cell ${!isValid?'empty':''} ${wEndClass} ${isTod?'today':''}">${inner}</div>`;
   }
 
   const gridCols = showWN ? '28px repeat(7,1fr)' : 'repeat(7,1fr)';
@@ -1272,14 +1298,13 @@ function renderMonth(y, m, cfg, customTitle, customSub) {
 
   const notesHtml = showNotes ? `
     <div style="padding:0 ${pagePadding}px 14px;">
-      <div style="font-size:0.54rem;text-transform:uppercase;opacity:0.45;margin-bottom:5px;letter-spacing:0.1em;">${dict.notes}</div>
-      <div style="height:${notesSpacing * 2}px;background-image:repeating-linear-gradient(transparent,transparent ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing}px);"></div>
+      <div style="font-size:0.54rem;text-transform:uppercase;opacity:0.45;margin-bottom:5px;letter-spacing:0.1em;">${notesHeader}</div>
+      <div style="height:36px;background-image:repeating-linear-gradient(transparent,transparent 17px,var(--cal-border) 17px,var(--cal-border) 18px);"></div>
     </div>` : '';
 
-  const fText = customFooterText || dict.print_cal;
-  const footerHtml = showFooter ? `
+  const footerMarkup = showFooter ? `
     <div class="cal-footer">
-      <div>${fText} — ${dict.months[m]} ${toNum(y)}</div>
+      <div>${footerText} — ${dict.months[m]} ${toNum(y)}</div>
       <div style="display:flex;gap:10px;">${dict.months_short.map((n,i)=>`<span style="${i===m?'font-weight:700;opacity:1':'opacity:0.4'}">${n}</span>`).join('')}</div>
     </div>` : '';
 
@@ -1292,7 +1317,7 @@ function renderMonth(y, m, cfg, customTitle, customSub) {
       <div class="days-grid" style="${gridStyle}">${cells}</div>
     </div>
     ${notesHtml}
-    ${footerHtml}
+    ${footerMarkup}
   </div>`;
 }
 
@@ -1301,7 +1326,7 @@ function renderMonth(y, m, cfg, customTitle, customSub) {
 // ══════════════════════════════
 function renderYear(y, cfg, orient, yTitle) {
   const dict = i18n[currentLang];
-  const {dim, weekStart, showFooter, pagePadding, highlightToday, customFooterText} = cfg;
+  const {dim, weekStart, showFooter, pagePadding, showToday, footerText} = cfg;
   let months = '';
   for(let m=0; m<12; m++) {
     const ordered = getOrderedDow(weekStart);
@@ -1313,7 +1338,10 @@ function renderYear(y, cfg, orient, yTitle) {
       const day = i-offset+1;
       const isValid = day>=1 && day<=total;
       const dow = ordered[i%7];
-      const isTod = highlightToday && isValid && y===now.getFullYear() && m===now.getMonth() && day===now.getDate();
+      let isTod = false;
+      if (showToday) {
+        isTod = isValid && y===now.getFullYear() && m===now.getMonth() && day===now.getDate();
+      }
       miniDays += `<div class="mini-day ${!isValid?'empty':''} ${(dow===0||dow===6)&&isValid?'weekend':''} ${isTod?'today-mini':''}">${isValid?toNum(day):''}</div>`;
     }
     months += `<div>
@@ -1325,13 +1353,12 @@ function renderYear(y, cfg, orient, yTitle) {
 
   const title = yTitle || dict.yag;
   const header = renderHeader(toNum(y), title, '', cfg);
-  const fText = customFooterText || dict.print_cal;
-  const footerHtml = showFooter ? `<div class="cal-footer"><div>${fText} — ${toNum(y)}</div></div>` : '';
+  const footerMarkup = showFooter ? `<div class="cal-footer"><div>${footerText} — ${toNum(y)}</div></div>` : '';
 
   return `<div class="cal-page tpl-${currentTemplate}" style="width:${dim.w}px;height:${dim.h}px;">
     ${header}
     <div class="year-grid ${orient}">${months}</div>
-    ${footerHtml}
+    ${footerMarkup}
   </div>`;
 }
 
@@ -1340,7 +1367,7 @@ function renderYear(y, cfg, orient, yTitle) {
 // ══════════════════════════════
 function renderHabit(y, m, habits, cfg) {
   const dict = i18n[currentLang];
-  const {dim, showFooter, pagePadding, notesSpacing, customFooterText} = cfg;
+  const {dim, showFooter, pagePadding, footerText} = cfg;
   const total = daysInMonth(y, m);
   if(!habits.length) habits = ['Habit 1','Habit 2','Habit 3'];
 
@@ -1359,10 +1386,9 @@ function renderHabit(y, m, habits, cfg) {
   }).join('');
 
   const header = renderHeader(dict.habits_title, `${dict.months[m]} ${toNum(y)}`, toNum(y), cfg);
-  const fText = customFooterText || dict.print_cal;
-  const footerHtml = showFooter ? `
+  const footerMarkup = showFooter ? `
     <div class="cal-footer">
-      <div>${fText} — ${dict.tracker}</div>
+      <div>${footerText} — ${dict.tracker}</div>
       <div>${dict.score} _____ / ${toNum(total * habits.length)}</div>
     </div>` : '';
 
@@ -1375,10 +1401,10 @@ function renderHabit(y, m, habits, cfg) {
       </table>
       <div style="margin-top:28px;">
         <div style="font-size:0.54rem;text-transform:uppercase;opacity:0.45;margin-bottom:7px;letter-spacing:0.1em;">${dict.reflection}</div>
-        <div style="height:${notesSpacing * 4}px;background-image:repeating-linear-gradient(transparent,transparent ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing - 1}px,var(--cal-border) ${notesSpacing}px);"></div>
+        <div style="height:80px;background-image:repeating-linear-gradient(transparent,transparent 20px,var(--cal-border) 20px,var(--cal-border) 21px);"></div>
       </div>
     </div>
-    ${footerHtml}
+    ${footerMarkup}
   </div>`;
 }
 
